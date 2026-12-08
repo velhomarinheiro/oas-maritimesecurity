@@ -803,7 +803,47 @@ function criarPartida(cfg, { boletins = false } = {}, params = P) {
       registro: registroTurno,
       boletim: t ? boletim().linhas : [],
       proposta,
+      previsao: previsoes(),
     };
+  }
+
+  /**
+   * Prévia para a interface (pura, sem sorteios): para cada contato no quadro,
+   * a chance de cada meio da estação responsável (e da Esquadra, no híbrido)
+   * chegar à etapa-alvo padrão — produto das chances por etapa, com a fusão
+   * de base, sem os apoios — e o risco político de agir nela com a atribuição
+   * atual. Contato de intenção ainda desconhecida usa a evasão média dos vetores.
+   */
+  function previsoes() {
+    const evMedia = (() => { const v = Object.values(HV).filter(x => x.maritimo); return v.reduce((s, x) => s + (x.evasao ?? 0), 0) / (v.length || 1); })();
+    const vista = CA.vistaHibrida(cp, hibConhecidos().map(h => ({ id: h.id, atribuicao: h.contato.atribuicao, intencao: 'hostil' })), params);
+    const porId = Object.fromEntries(hib.map(h => [h.id, h]));
+    const alvos = [
+      ...abertasConhecidas().map(o => ({ id: o.id, hibrido: false, estacoes: [responsavel(o.area)], atribuicao: o.contato.atribuicao,
+        evasao: o.contato.evasao ?? 0, etapaAlvo: params.TIPOS_OCORRENCIA[o.tipo].etapaRepressao, teto: params.TETO_CONSTABULAR })),
+      ...vista.map(v => {
+        const h = porId[v.id];
+        const teto = IC.roeEfetiva(cp.escalada.nivel, cp.infocog.apoio, params).tetoRoe;
+        return { id: h.id, hibrido: true, estacoes: ['ComemCh', responsavel(h.area)], atribuicao: h.contato.atribuicao,
+          evasao: v.intencao !== 'desconhecida' ? h.contato.evasao : evMedia,
+          etapaAlvo: A.respostaAutorizada(h.contato.atribuicao, teto, params), teto, neutraliza: v.intencao !== 'desconhecida' ? HV[h.vetor].etapaNeutraliza : null };
+      }),
+    ];
+    const out = {};
+    for (const c of alvos) {
+      const meios = azul.filter(m => c.estacoes.includes(m.estacao) && !['gvi', 'centro_fusao'].includes(m.type));
+      out[c.id] = {
+        etapaAlvo: c.etapaAlvo, teto: c.teto, neutraliza: c.neutraliza ?? null,
+        // Constabular: a decisão de apresar se apoia na prova obtida no próprio encontro, então não há risco a prever.
+        riscoPorEtapa: c.hibrido ? Object.fromEntries(params.ETAPAS.map(e => [e, A.riscoPolitico(c.atribuicao, e, params)])) : null,
+        meios: meios.map(m => {
+          const u = OB.unidadeParaEncontro(m, azul, params);
+          const porEtapa = params.ETAPAS.map(e => EN.probabilidadeEtapa(e, u, { evasao: c.evasao }, fusaoBase, params));
+          return { meio: m.id, estacao: m.estacao, porEtapa };
+        }),
+      };
+    }
+    return out;
   }
 
   /** O que o Vermelho vê: a própria campanha e a postura pública do Azul. */
