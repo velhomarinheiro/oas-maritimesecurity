@@ -10,65 +10,97 @@
   <link rel="stylesheet" href="css/sm.css">
 </head>
 <body>
+<a class="sm-pular" href="#sm-vez-painel">Pular para as ordens</a>
+<div id="sm-anuncio" class="sm-sr" aria-live="polite"></div>
+<div id="sm-anuncio-urgente" class="sm-sr" aria-live="assertive"></div>
 
 <!-- ── LOBBY ─────────────────────────────────────────────────────────────── -->
 <section id="lobby" class="sm-lobby">
   <header class="sm-lobby-head">
     <div class="header-title">OPERAÇÃO ATLÂNTICO SUL · SEGURANÇA MARÍTIMA</div>
-    <a class="sm-link" href="/">← Apresentação</a>
+    <nav><a class="sm-link" href="/">← Apresentação</a> <button type="button" class="sm-link sm-btn-ajuda" data-ajuda>? Como jogar</button></nav>
   </header>
+
+  <div id="voltar-sala" class="sm-card sm-voltar hidden">
+    <span>Você tem uma partida em andamento neste navegador (sala <b id="voltar-codigo"></b>).</span>
+    <button type="button" class="act-btn blue" id="btn-voltar">Voltar à partida</button>
+    <button type="button" class="sm-mini" id="btn-esquecer">Esquecer</button>
+  </div>
+
   <div class="sm-cards">
+    <!-- Jogar agora -->
+    <form id="form-rapido" class="sm-card sm-card-destaque" autocomplete="off">
+      <h2>Jogar agora</h2>
+      <p class="sm-nota-clara">Você comanda a Força Azul inteira (COMPAAz, Esquadra e os quatro Distritos Navais) contra um adversário conduzido pelo jogo. Bom para aprender.</p>
+      <label>Seu nome <input name="nome" maxlength="40" value="Comandante"></label>
+      <fieldset><legend>Dificuldade</legend>
+        <label><input type="radio" name="dificuldade" value="basico"> <span><b>Básico</b> — o adversário age às claras e você vê a próxima crise.</span></label>
+        <label><input type="radio" name="dificuldade" value="intermediario" checked> <span><b>Intermediário</b> — a intenção do adversário só aparece com indícios.</span></label>
+        <label><input type="radio" name="dificuldade" value="avancado"> <span><b>Avançado</b> — o adversário se esconde até ser encontrado e se adapta.</span></label>
+      </fieldset>
+      <fieldset><legend>Duração</legend>
+        <label><input type="radio" name="duracaoDias" value="30" checked> 30 dias</label>
+        <label><input type="radio" name="duracaoDias" value="45"> 45 dias</label>
+        <label><input type="radio" name="duracaoDias" value="60"> 60 dias</label>
+      </fieldset>
+      <button class="act-btn blue sm-grande" type="submit">▶ Começar a operação</button>
+    </form>
+
+    <!-- Exercício em grupo -->
     <form id="form-criar" class="sm-card" autocomplete="off">
-      <h2>Configurar cenário</h2>
+      <h2>Exercício em grupo</h2>
       <label>Seu nome <input name="nome" maxlength="40" value="Comandante"></label>
       <fieldset><legend>Modalidade</legend>
-        <label><input type="radio" name="modalidade" value="unico" checked> Jogador único</label>
-        <label><input type="radio" name="modalidade" value="1x1"> Confronto 1×1 (Azul × Vermelho)</label>
-        <label><input type="radio" name="modalidade" value="distribuido"> Estações distribuídas (EM)</label>
+        <label><input type="radio" name="modalidade" value="1x1" checked> <span><b>Confronto 1×1</b> — um jogador comanda a Força Azul e outro o adversário.</span></label>
+        <label><input type="radio" name="modalidade" value="distribuido"> <span><b>Estado-Maior</b> — um jogador por estação de comando; as vazias seguem a doutrina.</span></label>
+        <label><input type="radio" name="modalidade" value="unico"> <span><b>Jogador único</b> — com as configurações abaixo.</span></label>
       </fieldset>
       <label>Seu assento <select name="assento" id="criar-assento"></select></label>
-      <fieldset><legend>Áreas ativas</legend>
-        <label><input type="checkbox" name="area" value="2DN" checked> 2º DN (BA–SE)</label>
-        <label><input type="checkbox" name="area" value="1DN" checked> 1º DN (RJ–ES)</label>
-        <label><input type="checkbox" name="area" value="8DN" checked> 8º DN (SP)</label>
-        <label><input type="checkbox" name="area" value="5DN" checked> 5º DN (SC–RS)</label>
-      </fieldset>
-      <fieldset><legend>Trilhas</legend>
-        <label><input type="checkbox" name="defesa" checked> Defesa (híbrido)</label>
-        <label><input type="checkbox" name="constabular" checked> Constabular</label>
-      </fieldset>
-      <div class="sm-row">
-        <label>Dificuldade <select name="dificuldade">
-          <option value="basico">Básico</option><option value="intermediario" selected>Intermediário</option><option value="avancado">Avançado</option>
-        </select></label>
-        <label>Duração (dias) <input name="duracaoDias" type="number" min="30" max="60" value="30"></label>
-      </div>
-      <div class="sm-row">
-        <label>Intensidade híbrida <input name="intensidadeHibrida" type="range" min="0" max="1" step="0.1" value="0.5"></label>
-        <label>Postura inicial <select name="nivelInicial"><option value="0">N0 Rotina</option><option value="1">N1 Tensão</option><option value="2">N2 Crise</option></select></label>
-      </div>
-      <fieldset><legend>Fontes de dados de embarcações (§8.7)</legend>
-        <label><input type="checkbox" name="fonte" value="ais" checked> AIS</label>
-        <label><input type="checkbox" name="fonte" value="preps" checked> PREPS</label>
-        <label><input type="checkbox" name="fonte" value="radar" checked> Radares costeiros</label>
-        <label><input type="checkbox" name="fonte" value="unidades" checked> Unidades em patrulha</label>
-        <label><input type="checkbox" name="fonte" value="satelite" checked> Satélite</label>
-        <label><input type="checkbox" name="fonte" value="inteligencia" checked> Inteligência</label>
-      </fieldset>
-      <fieldset><legend>Opções</legend>
-        <label><input type="checkbox" name="apoioExterno" checked> Apoio externo via COMPAAz (FAB, interagências)</label>
-        <label id="lbl-celula"><input type="checkbox" name="celulaBranca"> Célula Branca (arbitragem)</label>
-      </fieldset>
+      <label id="lbl-celula" class="sm-check"><input type="checkbox" name="celulaBranca"> <span>Incluir a <b>Célula Branca</b> (árbitro que conduz o adversário e injeta crises)</span></label>
+      <details class="sm-avancado">
+        <summary>Configurações do cenário</summary>
+        <fieldset><legend>Áreas ativas</legend>
+          <label><input type="checkbox" name="area" value="2DN" checked> 2º DN (BA–SE)</label>
+          <label><input type="checkbox" name="area" value="1DN" checked> 1º DN (RJ–ES)</label>
+          <label><input type="checkbox" name="area" value="8DN" checked> 8º DN (SP)</label>
+          <label><input type="checkbox" name="area" value="5DN" checked> 5º DN (SC–RS)</label>
+        </fieldset>
+        <fieldset><legend>Tarefas</legend>
+          <label><input type="checkbox" name="defesa" checked> Defesa contra ameaças híbridas</label>
+          <label><input type="checkbox" name="constabular" checked> Repressão a ilícitos no mar</label>
+        </fieldset>
+        <div class="sm-row">
+          <label>Dificuldade <select name="dificuldade">
+            <option value="basico">Básico</option><option value="intermediario" selected>Intermediário</option><option value="avancado">Avançado</option>
+          </select></label>
+          <label>Duração (dias) <input name="duracaoDias" type="number" min="30" max="60" value="30"></label>
+        </div>
+        <div class="sm-row">
+          <label>Intensidade da ameaça <input name="intensidadeHibrida" type="range" min="0" max="1" step="0.1" value="0.5" aria-describedby="ajuda-int"></label>
+          <label>Postura inicial <select name="nivelInicial"><option value="0">Rotina</option><option value="1">Tensão</option><option value="2">Crise</option></select></label>
+        </div>
+        <p id="ajuda-int" class="sm-nota">Intensidade: quantas ações hostis o adversário tenta por dia (0 = nenhuma).</p>
+        <fieldset><legend>Fontes de dados do quadro marítimo</legend>
+          <label><input type="checkbox" name="fonte" value="ais" checked> AIS</label>
+          <label><input type="checkbox" name="fonte" value="preps" checked> PREPS</label>
+          <label><input type="checkbox" name="fonte" value="radar" checked> Radares costeiros</label>
+          <label><input type="checkbox" name="fonte" value="unidades" checked> Unidades em patrulha</label>
+          <label><input type="checkbox" name="fonte" value="satelite" checked> Satélite</label>
+          <label><input type="checkbox" name="fonte" value="inteligencia" checked> Inteligência</label>
+        </fieldset>
+        <label class="sm-check"><input type="checkbox" name="apoioExterno" checked> <span>Apoio de outros órgãos via COMPAAz (FAB, Polícia Federal, Receita, IBAMA…)</span></label>
+      </details>
       <button class="act-btn blue" type="submit">Criar sala</button>
     </form>
 
+    <!-- Entrar -->
     <form id="form-entrar" class="sm-card" autocomplete="off">
       <h2>Entrar em sala</h2>
       <label>Seu nome <input name="nome" maxlength="40" value="Oficial"></label>
       <label>Código da sala <input name="codigo" maxlength="5" placeholder="ABCDE" class="sm-codigo"></label>
-      <button class="act-btn" type="button" id="btn-consultar">Ver assentos</button>
+      <button class="act-btn" type="button" id="btn-consultar">Ver assentos livres</button>
       <div id="entrar-assentos" class="sm-assentos"></div>
-      <p class="sm-nota">No modo de estações distribuídas, assentos vazios são conduzidos pelo agente (doutrina).</p>
+      <p class="sm-nota">No Estado-Maior, as estações sem jogador seguem a doutrina do jogo.</p>
     </form>
   </div>
   <div id="lobby-erro" class="sm-erro" role="alert"></div>
@@ -80,53 +112,90 @@
   <div class="sm-cards">
     <div class="sm-card">
       <h2 id="espera-modalidade"></h2>
-      <p>Compartilhe o código <b id="espera-codigo2"></b> com os demais participantes.</p>
+      <p>Compartilhe o código com os demais participantes:</p>
+      <div class="sm-codigo-grande" id="espera-codigo2" aria-label=""></div>
       <ul id="espera-assentos" class="sm-lista"></ul>
-      <button id="btn-iniciar" class="act-btn blue">Iniciar partida</button>
+      <button id="btn-iniciar" class="act-btn blue sm-grande">Iniciar partida</button>
     </div>
   </div>
 </section>
 
 <!-- ── JOGO ──────────────────────────────────────────────────────────────── -->
 <div id="jogo" class="hidden">
-  <header class="game-header">
+  <header class="game-header sm-topo">
     <div class="header-title">OAS-SM</div>
-    <div id="sm-vez" class="my-turn-banner">▶ SUA VEZ</div>
-    <div class="header-meta">
-      <span id="sm-papel" class="team-badge"></span>
-      <span id="sm-turno" class="meta-item"></span>
-      <span id="sm-postura" class="sm-postura"></span>
-      <span class="sm-medidor" title="Apoio público"><span>Apoio</span><b id="sm-apoio-bar"><i></i></b><em id="sm-apoio-txt"></em></span>
-      <span class="sm-medidor custo" title="Custo político / teto"><span>Custo pol.</span><b id="sm-custo-bar"><i></i></b><em id="sm-custo-txt"></em></span>
-      <span id="sm-fase" class="meta-item phase"></span>
-      <label class="sm-toggle" title="Mostrar os números das probabilidades"><input type="checkbox" id="tg-numeros"> nº</label>
-      <label class="sm-toggle" title="Limites dos Distritos Navais"><input type="checkbox" id="tg-dn" checked> DN</label>
-      <label class="sm-toggle" title="Faixa aproximada da ZEE (200 mn)"><input type="checkbox" id="tg-zee"> ZEE</label>
-    </div>
+    <span id="sm-papel" class="team-badge"></span>
+    <span id="sm-turno" class="meta-item"></span>
+    <span id="sm-postura" class="sm-postura" tabindex="0"></span>
+    <span class="sm-medidor" id="med-apoio" role="meter" aria-valuemin="0" aria-valuemax="100" tabindex="0"
+          title="Apoio da opinião pública à operação. Abaixo de 30%, as regras de engajamento se estreitam; acima de 75%, se ampliam.">
+      <span>Opinião pública</span><b><i></i><s class="limiar" style="left:30%"></s><s class="limiar" style="left:75%"></s></b><em></em></span>
+    <span class="sm-medidor custo" id="med-custo" role="meter" aria-valuemin="0" tabindex="0"
+          title="Desgaste político acumulado por erros e excessos. Ao passar do teto, a operação perde sustentação: derrota estratégica.">
+      <span>Desgaste</span><b><i></i></b><em></em></span>
+    <span class="sm-espaco"></span>
+    <button type="button" class="sm-btn-ajuda" data-ajuda title="Ajuda e glossário">? Ajuda</button>
   </header>
+  <ol class="sm-fases" id="sm-fases" aria-label="Fases do dia"></ol>
   <div class="game-body">
     <div class="canvas-wrap">
-      <canvas id="sm-canvas" aria-label="Carta OAS-MAP-001 com o quadro operacional"></canvas>
+      <canvas id="sm-canvas" aria-label="Carta OAS-MAP-001 com o quadro operacional. Clique num contato para selecioná-lo."></canvas>
       <div class="zoom-controls">
-        <button id="zoom-in" class="zoom-btn" title="Zoom +">+</button>
-        <button id="zoom-reset" class="zoom-btn" title="Resetar zoom">⊙</button>
-        <button id="zoom-out" class="zoom-btn" title="Zoom −">−</button>
+        <button id="zoom-in" class="zoom-btn" title="Aproximar" aria-label="Aproximar">+</button>
+        <button id="zoom-reset" class="zoom-btn" title="Ver a carta inteira" aria-label="Ver a carta inteira">⊙</button>
+        <button id="zoom-out" class="zoom-btn" title="Afastar" aria-label="Afastar">−</button>
+      </div>
+      <div class="sm-camadas" role="group" aria-label="Camadas da carta">
+        <label class="sm-toggle"><input type="checkbox" id="tg-dn" checked> Distritos</label>
+        <label class="sm-toggle"><input type="checkbox" id="tg-zee"> ZEE</label>
+        <label class="sm-toggle"><input type="checkbox" id="tg-numeros"> Chances em %</label>
+      </div>
+      <div class="sm-legenda" aria-hidden="true">
+        <span><i class="lg oc"></i> ilícito</span><span><i class="lg hib"></i> contato de interesse</span>
+        <span><i class="lg azul"></i> meio Azul</span><span><i class="lg sel"></i> selecionado</span><span><i class="lg linha"></i> ordem do dia</span>
       </div>
       <div id="sm-tip" class="terrain-tip"></div>
       <div id="sm-erro" class="error-flash hidden" role="alert"></div>
     </div>
     <aside class="sidebar sm-sidebar">
       <nav class="sm-abas" role="tablist">
-        <button data-aba="ordens" class="ativa">Ordens</button>
-        <button data-aba="boletim">Boletim</button>
-        <button data-aba="registro">Registro</button>
+        <button data-aba="ordens" class="ativa" role="tab">Ordens</button>
+        <button data-aba="diario" role="tab">Diário</button>
+        <button data-aba="sala" role="tab">Sala</button>
       </nav>
       <div id="aba-ordens" class="sm-aba"></div>
-      <div id="aba-boletim" class="sm-aba hidden"></div>
-      <div id="aba-registro" class="sm-aba hidden"></div>
+      <div id="aba-diario" class="sm-aba hidden"></div>
+      <div id="aba-sala" class="sm-aba hidden"></div>
+      <div id="sm-resumo" class="sm-resumo"></div>
     </aside>
   </div>
 </div>
+
+<!-- ── AJUDA ─────────────────────────────────────────────────────────────── -->
+<dialog id="sm-ajuda" class="sm-dialogo" aria-labelledby="ajuda-titulo">
+  <form method="dialog"><button class="sm-fechar" aria-label="Fechar">✕</button></form>
+  <h2 id="ajuda-titulo">Como jogar</h2>
+  <ol class="sm-passos">
+    <li><b>Leia o resultado do dia anterior.</b> O painel mostra o que cada ordem conseguiu e o que mudou na opinião pública, no desgaste e na infraestrutura.</li>
+    <li><b>Acione meios.</b> Navios em prontidão precisam ser acionados antes de sair: o navio de salvamento fica pronto no mesmo dia, a Força de Pronto Emprego em 1 dia e os demais em 2.</li>
+    <li><b>Responda aos contatos.</b> Clique num contato (na lista ou na carta), escolha até onde agir e designe um meio. A chance de êxito e o risco político aparecem antes de confirmar.</li>
+    <li><b>Peça apoio e cuide da comunicação</b> (COMPAAz). Outros órgãos chegam em alguns dias e reforçam a ação; a comunicação protege o apoio da opinião pública.</li>
+    <li><b>Encerre o dia.</b> O adversário age, as ordens são executadas e o resultado aparece no topo das ordens.</li>
+  </ol>
+  <h3>Glossário</h3>
+  <dl class="sm-glossario">
+    <dt>Postura</dt><dd>Rotina → Tensão → Crise → Conflito. Sobe com incidentes cuja autoria fica clara. No Conflito, a campanha termina em combate aberto.</dd>
+    <dt>Regras de engajamento</dt><dd>Até que fase da ação a Força Azul pode ir contra um contato de interesse. Ampliam-se com a postura e com o apoio público; estreitam-se com o apoio baixo.</dd>
+    <dt>Fases da ação</dt><dd>Detecção → identificação → interrogação → abordagem → inspeção → apresamento. Cada fase só é tentada se a anterior der certo.</dd>
+    <dt>Convicção de autoria</dt><dd>O quanto se sabe quem está por trás de um contato de interesse (0–100%). Agir além do que os indícios fundamentam gera desgaste político.</dd>
+    <dt>Prontidão</dt><dd>Navio de salvamento (pronto no dia), Força de Pronto Emprego (1 dia) e demais meios (2 dias, aprestamento).</dd>
+    <dt>Desgaste político</dt><dd>Soma dos erros e excessos: agir sem indícios, interromper a navegação de inocentes, usar força desnecessária, causar danos. Passar do teto é derrota estratégica.</dd>
+    <dt>Opinião pública</dt><dd>Apoio à operação. Cai com desinformação, danos e incidentes sem resposta; sobe com salvamentos, ilícitos reprimidos e boa comunicação.</dd>
+    <dt>Falso alarme</dt><dd>Embarcação legítima tomada por suspeita. A inspeção esclarece; abordá-la sem necessidade gera desgaste.</dd>
+    <dt>COMPAAz</dt><dd>Comando de Patrulha: pede apoio a outros órgãos, conduz a comunicação e autoriza a escalada.</dd>
+    <dt>Esquadra e Distritos</dt><dd>A Esquadra responde às ameaças híbridas em qualquer área; cada Distrito Naval responde às da sua área e aos ilícitos.</dd>
+  </dl>
+</dialog>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="js/hex.js"></script>

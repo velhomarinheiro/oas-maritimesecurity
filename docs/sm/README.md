@@ -70,3 +70,12 @@ construtivo existente.
 | SM-10 — validação de face e análise de sensibilidade | [`SM-10.md`](SM-10.md) · [`resultados/`](resultados/) · [`validacao_face/`](validacao_face/) | ferramentas concluídas; revisão por especialistas pendente |
 | SM-11 — custos a terceiros (excesso de força e danos a terceiros) | [`SM-11.md`](SM-11.md) | concluída |
 | SM-12 — questionário de validação online, anônimo | [`SM-12.md`](SM-12.md) · [`../questionario/`](../questionario/) | concluída; falta ativar o Pages e publicar o receptor |
+| SM-13 — página inicial da OAS-SM; jogo base em `/classico` | — (commit `93ec11a`) | concluída |
+| SM-14 — apresentação e jogabilidade da interface | [`SM-14.md`](SM-14.md) | concluída |
+
+## Referências de design e mecânica de jogo
+
+| Repositório | Papel |
+|---|---|
+| [`velhomarinheiro/wargame-naval`](https://github.com/velhomarinheiro/wargame-naval) | Jogo base: carta, hexágonos, ícones, movimentação, detecção e combate (N3). |
+| [`velhomarinheiro/mandato`](https://github.com/velhomarinheiro/mandato) | Interface e ritmo de jogo: trilha de fases, painel "Sua vez", ações legais com motivo, prévia de chance e risco, resumo da jogada, diário, relatório final, glossário e acessibilidade. Padrões adotados na SM-14 ([`SM-14.md`](SM-14.md)). |

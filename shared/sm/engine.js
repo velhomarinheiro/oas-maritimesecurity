@@ -119,6 +119,7 @@ function criarPartida(cfg, { boletins = false } = {}, params = P) {
   let fase = 'inicio';                  // inicio → azul → fechamento → inicio …
   let eventos = [], usados = new Set(), proposta = null;
   let registroTurno = [];               // encontros e resultados do turno (boletim)
+  let diaFechado = null, inicioDia = null;   // último dia fechado e o estado no início do dia (interface)
   const linhas = [];
 
   const ativo = h => h.status === 'ativo';
@@ -191,8 +192,11 @@ function criarPartida(cfg, { boletins = false } = {}, params = P) {
     if (fase !== 'inicio') throw new Error(`engine: iniciarTurno fora de ordem (fase ${fase})`);
     if (desfecho) throw new Error('engine: partida encerrada');
     if (decisaoVermelho) validarDecisaoVermelho(decisaoVermelho);   // antes de mudar qualquer estado
+    // O dia que fecha fica disponível à interface (o resultado das ordens do jogador).
+    if (t > 0) diaFechado = { turno: t, registro: registroTurno, cp, inicio: inicioDia, infraFim: infraPct() };
     t++; turnos = t;
     eventos = []; usados = new Set(); proposta = null; registroTurno = [];
+    inicioDia = { apoio: cp.infocog.apoio, custo: cp.infocog.custoPolitico, nivel: cp.escalada.nivel, infra: infraPct() };
 
     // Crises
     const antes = new Set(cp.crises.filter(c => c.status === 'ativa').map(c => c.id));
@@ -740,13 +744,30 @@ function criarPartida(cfg, { boletins = false } = {}, params = P) {
     };
   }
 
-  function boletim(mostrarNumeros) {
-    const encontros = registroTurno.filter(r => r.tipo === 'encontro')
+  function boletim(mostrarNumeros, reg = registroTurno, base = cp, turno = t) {
+    const encontros = reg.filter(r => r.tipo === 'encontro')
       .map(r => ({ unidade: r.unidade, contato: r.contato, resultado: r.resultado }));
-    const atribuicoes = registroTurno.filter(r => r.tipo === 'encontro' && r.hibrido)
+    const atribuicoes = reg.filter(r => r.tipo === 'encontro' && r.hibrido)
       .map(r => ({ contato: r.contato, antes: r.antes, depois: r.depois }));
-    const avisos = registroTurno.filter(r => r.tipo === 'terceiros').flatMap(r => r.avisos);
-    return CA.gerarBoletim({ ...cp, turno: t }, { encontros, atribuicoes, avisos, mostrarNumeros }, params);
+    const avisos = reg.filter(r => r.tipo === 'terceiros').flatMap(r => r.avisos);
+    return CA.gerarBoletim({ ...base, turno }, { encontros, atribuicoes, avisos, mostrarNumeros }, params);
+  }
+
+  function infraPct() { return sp0 ? 100 * infra.reduce((a, i) => a + i.sp, 0) / sp0 : 100; }
+
+  /** Resultado do último dia fechado: o que as ordens produziram e o que mudou. */
+  function ultimoDia() {
+    if (!diaFechado) return null;
+    const { turno, registro, cp: c, inicio, infraFim } = diaFechado;
+    return {
+      turno,
+      boletim: boletim(undefined, registro, c, turno).linhas,
+      registro,
+      apoio: { de: inicio?.apoio ?? null, para: c.infocog.apoio },
+      custo: { de: inicio?.custo ?? null, para: c.infocog.custoPolitico },
+      postura: { de: inicio?.nivel ?? null, para: c.escalada.nivel },
+      infra: { de: inicio?.infra ?? null, para: infraFim },
+    };
   }
 
   const vistaMeio = m => ({
@@ -804,6 +825,7 @@ function criarPartida(cfg, { boletins = false } = {}, params = P) {
       boletim: t ? boletim().linhas : [],
       proposta,
       previsao: previsoes(),
+      ultimoDia: ultimoDia(),
     };
   }
 

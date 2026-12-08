@@ -9,6 +9,13 @@ Força Vermelha, uma força expedicionária adversária.
 > [`velhomarinheiro/wargame-naval`](https://github.com/velhomarinheiro/wargame-naval)
 > (commit `cfaf5d8`), que serve de referência para o design visual e para as
 > mecânicas de movimentação e detecção.
+>
+> **Referências de design e mecânica de jogo:**
+>
+> | Repositório | O que se toma como referência |
+> |---|---|
+> | [`velhomarinheiro/wargame-naval`](https://github.com/velhomarinheiro/wargame-naval) | Carta e hexágonos, ícones, movimentação, detecção e combate do jogo base. |
+> | [`velhomarinheiro/mandato`](https://github.com/velhomarinheiro/mandato) | Interface de jogo de tabuleiro para decisão sob restrição: trilha de fases, painel "Sua vez" com passo a passo, só ações legais com o motivo escrito quando indisponíveis, prévia de chance e risco antes de confirmar, resumo da jogada fixo, diário em linguagem natural, relatório final que revela o que estava oculto, glossário e acessibilidade (anúncios `aria-live`, foco, informação não só pela cor). Ver [`docs/sm/SM-14.md`](docs/sm/SM-14.md). |
 
 ## Como rodar
 
