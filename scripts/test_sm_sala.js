@@ -37,6 +37,27 @@ const BASE = { seed: 4242, duracaoDias: 30, dificuldade: 'intermediario' };
   ok(lanca(() => q.decidirAzul()) && lanca(() => q.fecharTurno()), 'etapas fora de ordem são recusadas');
 }
 
+// ─── Dados para a interface (SM-14): prévia e resultado do dia ───────────────
+{
+  const p = EG.criarPartida({ ...R.CFG_PESQUISA, seed: 5003 });
+  p.iniciarTurno();
+  const s1 = p.situacaoAzul();
+  const ids = new Set([...s1.ocorrencias, ...s1.contatosHibridos].map(c => c.id));
+  const prev = Object.entries(s1.previsao);
+  ok(prev.length > 0 && prev.every(([id]) => ids.has(id)), 'prévia: só para contatos que o Azul vê');
+  ok(prev.every(([, v]) => v.meios.length > 0 && v.meios.every(m => m.porEtapa.length === 6 && m.porEtapa.every(x => x >= 0 && x <= 1))),
+     'prévia: chance por etapa de cada meio da estação responsável, entre 0 e 1');
+  ok(s1.ultimoDia === null, 'no dia 1 ainda não há resultado de dia anterior');
+  p.decidirAzul({}); p.fecharTurno();
+  const fim1 = p.situacaoAzul();
+  p.iniciarTurno();
+  const u = p.situacaoAzul().ultimoDia;
+  ok(u.turno === 1 && u.registro.length === fim1.registro.length && u.boletim.join('\n') === fim1.boletim.join('\n'),
+     'no dia 2, o resultado do dia 1 continua disponível (registro e boletim do dia fechado)');
+  ok(['apoio', 'custo', 'postura', 'infra'].every(k => u[k] && typeof u[k].para === 'number' && u[k].de !== undefined),
+     'resultado do dia: opinião pública, desgaste, postura e infraestrutura de/para');
+}
+
 // ─── Assentos por modalidade ─────────────────────────────────────────────────
 eq(S.assentosDa('unico'), ['azul'], 'jogador único: um assento Azul');
 eq(S.assentosDa('1x1'), ['azul', 'vermelho'], 'confronto 1×1: Azul e Vermelho');
